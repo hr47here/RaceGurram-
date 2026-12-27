@@ -1,0 +1,1338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>RACE GURRAM</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #111;
+  font-family: Arial, sans-serif;
+  color: white;
+  touch-action: none;
+}
+
+canvas { display: block; }
+
+button, input {
+  color: white;
+  background: #171717;
+  border: 2px solid white;
+  border-radius: 12px;
+  padding: 13px 17px;
+  font-size: 15px;
+  font-weight: bold;
+  touch-action: manipulation;
+}
+
+input {
+  width: 230px;
+  text-align: center;
+  text-transform: uppercase;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button:active { background: #e65c00; }
+
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: linear-gradient(135deg,#111,#292929);
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.hidden { display: none !important; }
+
+h1 {
+  color: #ff6800;
+  font-size: 38px;
+  text-align: center;
+  text-shadow: 0 0 15px #ff6800;
+}
+
+h2 { color: #ff7b19; }
+
+.menuButton { width: 230px; }
+
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+#bikePreview { font-size: 75px; }
+#bikeName { font-size: 25px; font-weight: bold; }
+#bikeInfo { color: #ffc18b; }
+
+#gameUI {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#speedBox {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #000b;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+#raceInfo {
+  position: absolute;
+  top: 75px;
+  left: 12px;
+  background: #0009;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+#opponentInfo {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #000b;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  text-align: center;
+}
+
+#topButtons {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+#topButtons button {
+  padding: 9px 12px;
+  font-size: 12px;
+}
+
+#controls {
+  position: absolute;
+  bottom: 18px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 15px;
+}
+
+.controlGroup {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.control {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  padding: 5px;
+  background: #111c;
+  touch-action: none;
+}
+
+#go { background: #087c30; }
+#brake { background: #a31919; }
+
+#countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 90px;
+  font-weight: bold;
+  color: #ff7200;
+  pointer-events: none;
+  text-shadow: 0 0 20px black;
+}
+
+#message {
+  color: #ffd19c;
+  text-align: center;
+  max-width: 300px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="mainMenu" class="screen">
+  <h1>RACE GURRAM</h1>
+  <div style="font-size:70px">🏍️</div>
+  <button class="menuButton" id="playBtn">PLAY</button>
+  <button class="menuButton" id="multiplayerBtn">MULTIPLAYER 🌐</button>
+  <button class="menuButton" id="garageBtn">GARAGE</button>
+  <button class="menuButton" id="trackBtn">TRACK: GREEN VALLEY</button>
+  <button class="menuButton" id="dayBtn">TIME: DAY</button>
+  <button class="menuButton" id="soundBtn">SOUND: ON</button>
+  <div id="message">Welcome Racer!</div>
+</div>
+
+<div id="multiplayerScreen" class="screen hidden">
+  <h1>MULTIPLAYER</h1>
+  <button class="menuButton" id="createRoomBtn">CREATE ROOM</button>
+  <h2>OR JOIN ROOM</h2>
+  <input id="roomInput" maxlength="6" placeholder="ENTER ROOM CODE">
+  <button class="menuButton" id="joinRoomBtn">JOIN ROOM</button>
+  <div id="roomMessage">Create a room or join your friend's room.</div>
+  <button id="leaveRoomBtn">BACK TO MENU</button>
+</div>
+
+<div id="lobbyScreen" class="screen hidden">
+  <h1>RACE LOBBY</h1>
+  <h2>ROOM CODE</h2>
+  <div id="roomCodeDisplay" style="font-size:38px;color:#ff7200;font-weight:bold"></div>
+  <div id="lobbyStatus">Waiting for opponent...</div>
+  <div id="playerList"></div>
+  <button id="lobbyBackBtn">LEAVE ROOM</button>
+</div>
+
+<div id="garage" class="screen hidden">
+  <h1>GARAGE</h1>
+  <div id="bikePreview">🏍️</div>
+  <div id="bikeName">SPORT BIKE</div>
+  <div id="bikeInfo">BIKE 01 / 03</div>
+  <div class="row">
+    <button id="previousBike">◀ LEFT</button>
+    <button id="nextBike">RIGHT ▶</button>
+  </div>
+  <button id="selectBike">SELECT BIKE</button>
+  <button id="backBtn">BACK TO MENU</button>
+</div>
+
+<div id="pauseScreen" class="screen hidden">
+  <h1>PAUSED</h1>
+  <button id="resumeBtn">RESUME</button>
+  <button id="restartBtn">RESTART RACE</button>
+  <button id="homeBtn">MAIN MENU</button>
+</div>
+
+<div id="gameUI" class="hidden">
+  <div id="speedBox">0 KM/H</div>
+  <div id="raceInfo">
+    TIME: <span id="timer">00:00</span><br>
+    BEST: <span id="bestTime">--:--</span>
+  </div>
+  <div id="opponentInfo" class="hidden">OPPONENT: CONNECTING</div>
+
+  <div id="topButtons">
+    <button id="cameraBtn">CAMERA</button>
+    <button id="pauseBtn">PAUSE</button>
+  </div>
+
+  <div id="controls">
+    <div class="controlGroup">
+      <button class="control" id="leftBtn">◀</button>
+      <button class="control" id="rightBtn">▶</button>
+    </div>
+    <div class="controlGroup">
+      <button class="control" id="brakeBtn">BRAKE</button>
+      <button class="control" id="goBtn">GO</button>
+    </div>
+  </div>
+</div>
+
+<div id="countdown" class="hidden"></div>
+
+<script type="module">
+
+import * as THREE from 'https://esm.sh/three@0.170.0';
+
+import { GLTFLoader } from
+'https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+
+import { KTX2Loader } from
+'https://esm.sh/three@0.170.0/examples/jsm/loaders/KTX2Loader.js';
+
+import { MeshoptDecoder } from
+'https://esm.sh/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
+
+/* FIREBASE */
+
+import { initializeApp } from
+'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+
+import {
+  getAuth,
+  signInAnonymously
+} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+
+import {
+  getDatabase,
+  ref,
+  set,
+  get,
+  update,
+  onValue,
+  onDisconnect,
+  remove
+} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDknzl4OA4v46go4tCbKLgVUcNLiuLgD0M",
+  authDomain: "race-gurram.firebaseapp.com",
+  databaseURL: "https://race-gurram-default-rtdb.firebaseio.com",
+  projectId: "race-gurram",
+  storageBucket: "race-gurram.firebasestorage.app",
+  messagingSenderId: "46557546224",
+  appId: "1:46557546224:web:d27a02b447f02ca0e7e435",
+  measurementId: "G-LRW6F9H2K9"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const database = getDatabase(firebaseApp);
+
+let myUid = null;
+let currentRoom = null;
+let roomListener = null;
+let multiplayer = false;
+let opponentData = null;
+let opponentBike = null;
+let opponentDistance = 0;
+let myDistance = 0;
+let syncTimer = 0;
+let roomStarting = false;
+let raceFinished = false;
+
+const $ = id => document.getElementById(id);
+
+const bikeOptions = [
+  {name:'SPORT BIKE', color:0xff2222, speed:280},
+  {name:'STREET BIKE', color:0x1685ff, speed:310},
+  {name:'RACING BIKE', color:0xffcc00, speed:350}
+];
+
+const tracks = [
+  {name:'GREEN VALLEY', grass:0x347c32, road:0x292929, sky:0x87ceeb},
+  {name:'DESERT HIGHWAY', grass:0xc49b54, road:0x38302a, sky:0xf1bd79},
+  {name:'CITY RACING', grass:0x454545, road:0x202020, sky:0x778899}
+];
+
+let selectedBike = 0;
+let garageBike = 0;
+let selectedTrack = 0;
+let nightMode = false;
+let soundEnabled = true;
+let cameraMode = 0;
+
+let gameStarted = false;
+let paused = false;
+let raceTime = 0;
+let countdownActive = false;
+
+let speed = 0;
+let steering = 0;
+let steeringSmooth = 0;
+let accelerating = false;
+let braking = false;
+
+let engineContext = null;
+let engineOscillator = null;
+let engineGain = null;
+
+/* FIREBASE LOGIN */
+
+async function loginFirebase() {
+  if (auth.currentUser) {
+    myUid = auth.currentUser.uid;
+    return true;
+  }
+
+  try {
+    const result = await signInAnonymously(auth);
+    myUid = result.user.uid;
+    return true;
+  } catch (error) {
+    console.error(error);
+    alert('Firebase login failed: ' + error.message);
+    return false;
+  }
+}
+
+/* ROOM SYSTEM */
+
+function makeRoomCode() {
+  return Math.random().toString(36).substring(2, 8).toUpperCase();
+}
+
+async function createRoom() {
+  $('roomMessage').textContent = 'Creating room...';
+
+  if (!await loginFirebase()) return;
+
+  const code = makeRoomCode();
+  const roomRef = ref(database, 'rooms/' + code);
+
+  try {
+    await set(roomRef, {
+      createdAt: Date.now(),
+      status: 'waiting',
+      players: {
+        [myUid]: {
+          name: 'PLAYER 1',
+          ready: true,
+          speed: 0,
+          x: 0,
+          distance: 0,
+          bike: selectedBike
+        }
+      }
+    });
+
+    currentRoom = code;
+    multiplayer = true;
+
+    await onDisconnect(
+      ref(database, 'rooms/' + code + '/players/' + myUid)
+    ).remove();
+
+    openLobby();
+    listenToRoom();
+
+  } catch (error) {
+    $('roomMessage').textContent = error.message;
+  }
+}
+
+async function joinRoom() {
+  const code = $('roomInput').value.trim().toUpperCase();
+
+  if (code.length !== 6) {
+    $('roomMessage').textContent = 'Enter a valid 6-character code.';
+    return;
+  }
+
+  $('roomMessage').textContent = 'Joining room...';
+
+  if (!await loginFirebase()) return;
+
+  const roomRef = ref(database, 'rooms/' + code);
+
+  try {
+    const snapshot = await get(roomRef);
+
+    if (!snapshot.exists()) {
+      $('roomMessage').textContent = 'Room not found!';
+      return;
+    }
+
+    const room = snapshot.val();
+    const players = room.players || {};
+    const ids = Object.keys(players);
+
+    if (players[myUid]) {
+      currentRoom = code;
+    } else {
+      if (ids.length >= 2) {
+        $('roomMessage').textContent = 'Room is full!';
+        return;
+      }
+
+      await set(
+        ref(database, 'rooms/' + code + '/players/' + myUid),
+        {
+          name: 'PLAYER 2',
+          ready: true,
+          speed: 0,
+          x: 0,
+          distance: 0,
+          bike: selectedBike
+        }
+      );
+
+      currentRoom = code;
+    }
+
+    multiplayer = true;
+
+    await onDisconnect(
+      ref(database, 'rooms/' + code + '/players/' + myUid)
+    ).remove();
+
+    openLobby();
+    listenToRoom();
+
+  } catch (error) {
+    $('roomMessage').textContent = error.message;
+  }
+}
+
+function openLobby() {
+  $('multiplayerScreen').classList.add('hidden');
+  $('lobbyScreen').classList.remove('hidden');
+  $('roomCodeDisplay').textContent = currentRoom;
+  $('lobbyStatus').textContent = 'Waiting for opponent...';
+}
+
+function listenToRoom() {
+  if (roomListener) roomListener();
+
+  const roomRef = ref(database, 'rooms/' + currentRoom);
+
+  roomListener = onValue(roomRef, snapshot => {
+    if (!snapshot.exists()) {
+      $('lobbyStatus').textContent = 'Room closed!';
+      return;
+    }
+
+    const room = snapshot.val();
+    const players = room.players || {};
+    const ids = Object.keys(players);
+
+    $('playerList').textContent =
+      'PLAYERS CONNECTED: ' + ids.length + ' / 2';
+
+    if (ids.length === 2) {
+      $('lobbyStatus').textContent =
+        'Opponent connected! Starting race...';
+
+      if (!gameStarted && !roomStarting) {
+        roomStarting = true;
+
+        setTimeout(() => {
+          if (currentRoom && !gameStarted) {
+            startRace();
+          }
+          roomStarting = false;
+        }, 2000);
+      }
+    } else {
+      $('lobbyStatus').textContent =
+        'Waiting for opponent... Share the room code!';
+    }
+
+    if (gameStarted) {
+      const otherId = ids.find(id => id !== myUid);
+
+      if (otherId) {
+        opponentData = players[otherId];
+        updateOpponentBike();
+      }
+    }
+  });
+}
+
+async function leaveRoom() {
+  if (roomListener) {
+    roomListener();
+    roomListener = null;
+  }
+
+  if (currentRoom && myUid) {
+    try {
+      await remove(
+        ref(database, 'rooms/' + currentRoom + '/players/' + myUid)
+      );
+    } catch (e) {
+      console.log(e);
+    }
+  }
+
+  currentRoom = null;
+  multiplayer = false;
+  opponentData = null;
+  roomStarting = false;
+  raceFinished = false;
+
+  if (opponentBike) {
+    scene.remove(opponentBike);
+    opponentBike = null;
+  }
+
+  $('opponentInfo').classList.add('hidden');
+  $('lobbyScreen').classList.add('hidden');
+  $('multiplayerScreen').classList.add('hidden');
+  $('mainMenu').classList.remove('hidden');
+}
+
+$('multiplayerBtn').addEventListener('click', () => {
+  $('mainMenu').classList.add('hidden');
+  $('multiplayerScreen').classList.remove('hidden');
+});
+
+$('createRoomBtn').addEventListener('click', createRoom);
+$('joinRoomBtn').addEventListener('click', joinRoom);
+$('leaveRoomBtn').addEventListener('click', leaveRoom);
+$('lobbyBackBtn').addEventListener('click', leaveRoom);
+
+/* THREE SETUP */
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  65, innerWidth / innerHeight, 0.1, 600
+);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true;
+
+document.body.appendChild(renderer.domElement);
+
+/* LIGHTING */
+
+const ambientLight = new THREE.HemisphereLight(
+  0xffffff, 0x555555, 2
+);
+
+scene.add(ambientLight);
+
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(30, 50, 20);
+sun.castShadow = true;
+scene.add(sun);
+
+/* WORLD */
+
+const world = new THREE.Group();
+scene.add(world);
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(500, 600),
+  new THREE.MeshStandardMaterial({color: tracks[0].grass})
+);
+
+ground.rotation.x = -Math.PI / 2;
+ground.position.set(0, -0.12, -180);
+world.add(ground);
+
+const road = new THREE.Mesh(
+  new THREE.PlaneGeometry(14, 600),
+  new THREE.MeshStandardMaterial({color: tracks[0].road})
+);
+
+road.rotation.x = -Math.PI / 2;
+road.position.set(0, 0, -180);
+world.add(road);
+
+/* ROAD MARKINGS */
+
+const roadObjects = [];
+
+for (let z = 60; z > -480; z -= 12) {
+  const line = new THREE.Mesh(
+    new THREE.BoxGeometry(0.18, 0.025, 5),
+    new THREE.MeshStandardMaterial({color: 0xffffff})
+  );
+
+  line.position.set(0, 0.025, z);
+  world.add(line);
+  roadObjects.push(line);
+}
+
+/* BARRIERS */
+
+for (let z = 60; z > -480; z -= 12) {
+  for (const x of [-7.4, 7.4]) {
+    const barrier = new THREE.Mesh(
+      new THREE.BoxGeometry(0.35, 0.8, 10),
+      new THREE.MeshStandardMaterial({color: 0xffffff})
+    );
+
+    barrier.position.set(x, 0.4, z);
+    world.add(barrier);
+    roadObjects.push(barrier);
+  }
+}
+
+/* TREES */
+
+for (let i = 0; i < 100; i++) {
+  const z = 50 - i * 5;
+
+  for (const x of [-1, 1]) {
+    const tree = new THREE.Group();
+
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.25, 2),
+      new THREE.MeshStandardMaterial({color: 0x704020})
+    );
+
+    trunk.position.y = 1;
+    tree.add(trunk);
+
+    const leaves = new THREE.Mesh(
+      new THREE.ConeGeometry(1.3, 3, 8),
+      new THREE.MeshStandardMaterial({color: 0x126b25})
+    );
+
+    leaves.position.y = 3;
+    tree.add(leaves);
+
+    tree.position.set(x * 11, 0, z);
+    world.add(tree);
+    roadObjects.push(tree);
+  }
+}
+
+/* BIKE */
+
+const bike = new THREE.Group();
+scene.add(bike);
+
+const bikeLean = new THREE.Group();
+bike.add(bikeLean);
+
+let bikeModel = null;
+
+function createFallbackBike(target, color = 0xff2222) {
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(0.65, 0.55, 1.7),
+    new THREE.MeshStandardMaterial({color})
+  );
+
+  body.position.y = 0.85;
+  target.add(body);
+
+  for (const z of [-0.65, 0.65]) {
+    const wheel = new THREE.Mesh(
+      new THREE.TorusGeometry(0.34, 0.12, 12, 24),
+      new THREE.MeshStandardMaterial({color: 0x111111})
+    );
+
+    wheel.rotation.y = Math.PI / 2;
+    wheel.position.set(0, 0.38, z);
+    target.add(wheel);
+  }
+}
+
+const ktx2Loader = new KTX2Loader();
+
+ktx2Loader.setTranscoderPath(
+  'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/basis/'
+);
+
+ktx2Loader.detectSupport(renderer);
+
+const loader = new GLTFLoader();
+
+loader.setKTX2Loader(ktx2Loader);
+loader.setMeshoptDecoder(MeshoptDecoder);
+
+loader.load(
+  './models/bike.glb',
+  gltf => {
+    bikeModel = gltf.scene;
+    bikeModel.scale.set(1, 1, 1);
+    bikeModel.rotation.y = Math.PI;
+    bikeModel.position.y = 0;
+
+    bikeLean.add(bikeModel);
+    applyBikeColor();
+
+    if (opponentBike && !opponentBike.children.length) {
+      scene.remove(opponentBike);
+      opponentBike = null;
+    }
+
+    console.log('Bike loaded successfully');
+  },
+  undefined,
+  error => {
+    console.error('Bike loading failed:', error);
+    createFallbackBike(bikeLean);
+  }
+);
+
+/* BIKE COLOR */
+
+function applyBikeColor() {
+  if (!bikeModel) return;
+
+  const color = bikeOptions[selectedBike].color;
+
+  bikeModel.traverse(obj => {
+    if (obj.isMesh && obj.material) {
+      if (!obj.userData.originalMaterial) {
+        obj.userData.originalMaterial =
+          Array.isArray(obj.material)
+          ? obj.material.map(m => m.clone())
+          : obj.material.clone();
+      }
+
+      const original = obj.userData.originalMaterial;
+
+      obj.material = Array.isArray(original)
+        ? original.map(m => m.clone())
+        : original.clone();
+
+      const materials = Array.isArray(obj.material)
+        ? obj.material : [obj.material];
+
+      materials.forEach(material => {
+        if (material.color) material.color.setHex(color);
+      });
+    }
+  });
+}
+
+/* OPPONENT BIKE */
+
+function createOpponentBike() {
+  if (opponentBike) return;
+
+  opponentBike = new THREE.Group();
+  scene.add(opponentBike);
+
+  if (bikeModel) {
+    const clone = bikeModel.clone(true);
+    clone.rotation.y = Math.PI;
+    opponentBike.add(clone);
+  } else {
+    createFallbackBike(opponentBike, 0x1685ff);
+  }
+
+  opponentBike.position.set(2, 0, -8);
+}
+
+function updateOpponentBike() {
+  if (!opponentData || !gameStarted) return;
+
+  createOpponentBike();
+
+  const targetX = Number(opponentData.x || 0);
+  opponentDistance = Number(opponentData.distance || 0);
+
+  const relativeZ = THREE.MathUtils.clamp(
+    myDistance - opponentDistance,
+    -35,
+    35
+  );
+
+  opponentBike.position.x = THREE.MathUtils.lerp(
+    opponentBike.position.x, targetX, 0.25
+  );
+
+  opponentBike.position.z = THREE.MathUtils.lerp(
+    opponentBike.position.z, relativeZ, 0.25
+  );
+
+  $('opponentInfo').textContent =
+    'OPPONENT: ' + Math.round(opponentData.speed || 0) + ' KM/H';
+}
+
+/* GARAGE */
+
+function updateGarage() {
+  const b = bikeOptions[garageBike];
+
+  $('bikeName').textContent = b.name;
+  $('bikeInfo').textContent = 'BIKE ' + (garageBike + 1) + ' / 03';
+
+  $('selectBike').textContent =
+    garageBike === selectedBike ? 'SELECTED ✓' : 'SELECT BIKE';
+
+  $('bikePreview').textContent =
+    garageBike === 0 ? '🏍️' :
+    garageBike === 1 ? '🏍️' : '🏁';
+}
+
+$('garageBtn').addEventListener('click', () => {
+  garageBike = selectedBike;
+  updateGarage();
+
+  $('mainMenu').classList.add('hidden');
+  $('garage').classList.remove('hidden');
+});
+
+$('previousBike').addEventListener('click', () => {
+  garageBike = (garageBike + 2) % 3;
+  updateGarage();
+});
+
+$('nextBike').addEventListener('click', () => {
+  garageBike = (garageBike + 1) % 3;
+  updateGarage();
+});
+
+$('selectBike').addEventListener('click', () => {
+  selectedBike = garageBike;
+  applyBikeColor();
+  updateGarage();
+});
+
+$('backBtn').addEventListener('click', () => {
+  $('garage').classList.add('hidden');
+  $('mainMenu').classList.remove('hidden');
+});
+
+/* TRACK */
+
+function updateTrack() {
+  const t = tracks[selectedTrack];
+
+  $('trackBtn').textContent = 'TRACK: ' + t.name;
+
+  ground.material.color.setHex(t.grass);
+  road.material.color.setHex(t.road);
+
+  if (!nightMode) {
+    scene.background = new THREE.Color(t.sky);
+    scene.fog.color.setHex(t.sky);
+  }
+}
+
+$('trackBtn').addEventListener('click', () => {
+  selectedTrack = (selectedTrack + 1) % tracks.length;
+  updateTrack();
+});
+
+/* DAY NIGHT */
+
+function updateDayNight() {
+  if (nightMode === true) {
+    scene.background = new THREE.Color(0x05091c);
+    scene.fog = new THREE.Fog(0x05091c, 40, 180);
+
+    ambientLight.color.setHex(0x5268b0);
+    ambientLight.groundColor.setHex(0x11152b);
+    ambientLight.intensity = 0.5;
+
+    sun.color.setHex(0x8caaff);
+    sun.intensity = 0.3;
+
+    $('dayBtn').textContent = 'TIME: NIGHT 🌙';
+  } else {
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0x87ceeb, 40, 180);
+
+    ambientLight.color.setHex(0xffffff);
+    ambientLight.groundColor.setHex(0x777777);
+    ambientLight.intensity = 2.5;
+
+    sun.color.setHex(0xffffff);
+    sun.intensity = 3;
+
+    $('dayBtn').textContent = 'TIME: DAY ☀️';
+  }
+}
+
+$('dayBtn').addEventListener('click', () => {
+  nightMode = !nightMode;
+  updateDayNight();
+});
+
+/* SOUND */
+
+function startSound() {
+  if (engineContext) {
+    if (engineContext.state === 'suspended') {
+      engineContext.resume();
+    }
+    return;
+  }
+
+  try {
+    engineContext = new AudioContext();
+
+    engineOscillator = engineContext.createOscillator();
+    engineGain = engineContext.createGain();
+
+    engineOscillator.type = 'sawtooth';
+    engineOscillator.frequency.value = 70;
+    engineGain.gain.value = 0;
+
+    engineOscillator.connect(engineGain);
+    engineGain.connect(engineContext.destination);
+
+    engineOscillator.start();
+
+  } catch (e) {
+    console.log('Audio unavailable');
+  }
+}
+
+function updateSound() {
+  $('soundBtn').textContent =
+    'SOUND: ' + (soundEnabled ? 'ON' : 'OFF');
+
+  if (engineGain && engineContext) {
+    engineGain.gain.setTargetAtTime(
+      soundEnabled && gameStarted && !paused
+        ? Math.min(speed / 400, 0.1)
+        : 0,
+      engineContext.currentTime,
+      0.1
+    );
+
+    engineOscillator.frequency.setTargetAtTime(
+      65 + speed * 2,
+      engineContext.currentTime,
+      0.1
+    );
+  }
+}
+
+$('soundBtn').addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  updateSound();
+});
+
+/* RACE START */
+
+function startRace() {
+  startSound();
+
+  gameStarted = true;
+  paused = false;
+  raceTime = 0;
+  speed = 0;
+  myDistance = 0;
+  raceFinished = false;
+
+  bike.position.set(0, 0, 0);
+  bike.rotation.set(0, 0, 0);
+  bikeLean.rotation.set(0, 0, 0);
+
+  road.position.z = -180;
+  ground.position.z = -180;
+
+  $('mainMenu').classList.add('hidden');
+  $('garage').classList.add('hidden');
+  $('pauseScreen').classList.add('hidden');
+  $('lobbyScreen').classList.add('hidden');
+  $('gameUI').classList.remove('hidden');
+
+  $('opponentInfo').classList.toggle('hidden', !multiplayer);
+
+  if (multiplayer) {
+    createOpponentBike();
+  }
+
+  countdownActive = true;
+
+  const count = $('countdown');
+  count.classList.remove('hidden');
+
+  let number = 3;
+  count.textContent = number;
+
+  const interval = setInterval(() => {
+    number--;
+
+    if (number > 0) {
+      count.textContent = number;
+    } else if (number === 0) {
+      count.textContent = 'GO!';
+    } else {
+      clearInterval(interval);
+      count.classList.add('hidden');
+      countdownActive = false;
+    }
+  }, 1000);
+
+  updateSound();
+}
+
+$('playBtn').addEventListener('click', () => {
+  multiplayer = false;
+  startRace();
+});
+
+/* PAUSE */
+
+function pauseGame() {
+  if (!gameStarted) return;
+
+  paused = true;
+  accelerating = false;
+  braking = false;
+  steering = 0;
+
+  $('pauseScreen').classList.remove('hidden');
+  updateSound();
+}
+
+function resumeGame() {
+  paused = false;
+  $('pauseScreen').classList.add('hidden');
+  updateSound();
+}
+
+$('pauseBtn').addEventListener('click', pauseGame);
+$('resumeBtn').addEventListener('click', resumeGame);
+$('restartBtn').addEventListener('click', startRace);
+
+$('homeBtn').addEventListener('click', () => {
+  gameStarted = false;
+  paused = false;
+  speed = 0;
+
+  if (multiplayer) {
+    leaveRoom();
+  }
+
+  $('pauseScreen').classList.add('hidden');
+  $('gameUI').classList.add('hidden');
+  $('mainMenu').classList.remove('hidden');
+
+  updateSound();
+});
+
+/* CAMERA */
+
+$('cameraBtn').addEventListener('click', () => {
+  cameraMode = (cameraMode + 1) % 3;
+});
+
+/* MOBILE CONTROLS */
+
+function holdButton(id, down, up) {
+  const button = $(id);
+
+  button.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    try {
+      button.setPointerCapture(e.pointerId);
+    } catch (_) {}
+
+    down();
+  });
+
+  button.addEventListener('pointerup', e => {
+    e.preventDefault();
+    up();
+  });
+
+  button.addEventListener('pointercancel', up);
+  button.addEventListener('lostpointercapture', up);
+
+  button.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+holdButton('goBtn',
+  () => accelerating = true,
+  () => accelerating = false
+);
+
+holdButton('brakeBtn',
+  () => braking = true,
+  () => braking = false
+);
+
+holdButton('leftBtn',
+  () => steering = -1,
+  () => { if (steering === -1) steering = 0; }
+);
+
+holdButton('rightBtn',
+  () => steering = 1,
+  () => { if (steering === 1) steering = 0; }
+);
+
+/* RECORDS */
+
+let bestSpeed = Number(localStorage.getItem('rgBestSpeed') || 0);
+let bestRaceTime = Number(localStorage.getItem('rgBestTime') || 0);
+
+$('bestTime').textContent =
+  bestRaceTime ? formatTime(bestRaceTime) : '--:--';
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+
+  return String(m).padStart(2, '0') + ':' +
+         String(s).padStart(2, '0');
+}
+
+/* MULTIPLAYER SYNC */
+
+async function syncPlayer() {
+  if (!multiplayer || !currentRoom || !myUid || !gameStarted) return;
+
+  try {
+    await update(
+      ref(database, 'rooms/' + currentRoom + '/players/' + myUid),
+      {
+        x: bike.position.x,
+        speed: Math.round(speed),
+        distance: myDistance,
+        bike: selectedBike,
+        time: raceTime,
+        finished: raceFinished
+      }
+    );
+  } catch (error) {
+    console.log('Sync error:', error);
+  }
+}
+
+/* GAME LOOP */
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  if (gameStarted && !paused && !countdownActive) {
+
+    if (accelerating) {
+      speed += 100 * dt;
+    } else {
+      speed -= 10 * dt;
+    }
+
+    if (braking) {
+      speed -= 100 * dt;
+    }
+
+    speed = THREE.MathUtils.clamp(
+      speed, 0, bikeOptions[selectedBike].speed
+    );
+
+    steeringSmooth = THREE.MathUtils.lerp(
+      steeringSmooth, steering, dt * 5
+    );
+
+    bike.position.x +=
+      steeringSmooth * speed * dt * 0.025;
+
+    bike.position.x = THREE.MathUtils.clamp(
+      bike.position.x, -5.5, 5.5
+    );
+
+    const targetLean = -steeringSmooth * 0.48 *
+      THREE.MathUtils.clamp(speed / 80, 0, 1);
+
+    bikeLean.rotation.z = THREE.MathUtils.lerp(
+      bikeLean.rotation.z, targetLean, dt * 4
+    );
+
+    bike.rotation.y = -steeringSmooth * 0.25 *
+      THREE.MathUtils.clamp(speed / 100, 0, 1);
+
+    const movement = speed * dt * 0.17;
+
+    myDistance += movement;
+
+    road.position.z += movement;
+    ground.position.z += movement;
+
+    if (road.position.z > 70) {
+      road.position.z = -180;
+      ground.position.z = -180;
+    }
+
+    roadObjects.forEach(obj => {
+      obj.position.z += movement;
+
+      if (obj.position.z > 70) {
+        obj.position.z -= 540;
+      }
+    });
+
+    raceTime += dt;
+
+    $('timer').textContent = formatTime(raceTime);
+    $('speedBox').textContent = Math.round(speed) + ' KM/H';
+
+    if (speed > bestSpeed) {
+      bestSpeed = Math.round(speed);
+      localStorage.setItem('rgBestSpeed', bestSpeed);
+    }
+
+    if (multiplayer) {
+      syncTimer += dt;
+
+      if (syncTimer >= 0.12) {
+        syncTimer = 0;
+        syncPlayer();
+      }
+
+      updateOpponentBike();
+    }
+  }
+
+  if (cameraMode === 0) {
+    camera.position.set(bike.position.x, 5, 10);
+    camera.lookAt(bike.position.x, 1, -8);
+  }
+
+  else if (cameraMode === 1) {
+    camera.position.set(bike.position.x, 2, 3);
+    camera.lookAt(bike.position.x, 1, -12);
+  }
+
+  else {
+    camera.position.set(bike.position.x + 8, 5, 3);
+    camera.lookAt(bike.position.x, 1, -5);
+  }
+
+  updateSound();
+  renderer.render(scene, camera);
+}
+
+animate();
+
+/* RESIZE */
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* TOUCH FIX */
+
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+document.addEventListener('selectstart', e => {
+  if (e.target.tagName !== 'INPUT') e.preventDefault();
+});
+
+/* INITIALIZE */
+
+updateGarage();
+updateTrack();
+updateDayNight();
+updateSound();
+
+loginFirebase();
+
+</script>
+</body>
+</html>
